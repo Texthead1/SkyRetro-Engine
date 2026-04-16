@@ -1,0 +1,5 @@
+/build/
+/dev/
+/.vscode/
+/projects/
+**/__pycache__/
