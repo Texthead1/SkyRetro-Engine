@@ -1,13 +1,13 @@
 @echo off
 setlocal enabledelayedexpansion
 
-set "PATH=%~dp0..\cc65\bin;%PATH%"
-set "PATH=%~dp0skysa;%PATH%"
-set CC65_HOME=..\cc65\
+set "PATH=%~dp0..\..\cc65\bin;%PATH%"
+set "PATH=%~dp0..\skysa;%PATH%"
+set CC65_HOME=..\..\cc65\
 set "PROJECT=%~1"
 set "MAPPER=%~2"
 set "out=%~3"
-set "PROJECT_DIR=projects\%PROJECT%\"
+set "PROJECT_DIR=%~dp0..\projects\%PROJECT%\"
 
 if "%PROJECT%"=="" (
     echo No project specified.
@@ -43,7 +43,7 @@ if not exist "%PROJECT_DIR%src\main.s" pause
 
 ca65 "%PROJECT_DIR%src\main.s" -g
 
-for /f "usebackq delims=" %%F in ("%PROJECT_DIR%.srengine\manifest.txt") do (
+for /f "usebackq delims=" %%F in ("%PROJECT_DIR%.srengine\MANIFEST") do (
     set "FILE=%PROJECT_DIR%%%F"
     set "EXT=%%~xF"
 
@@ -60,17 +60,17 @@ for /f "usebackq delims=" %%F in ("%PROJECT_DIR%.srengine\manifest.txt") do (
     )
 )
 
-ca65 %DEFINES% engine\common\startup_common.s -I"." -I"%PROJECT_DIR%."
+ca65 %DEFINES% "%~dp0..\engine\common\startup_common.s" -I"." -I"%PROJECT_DIR%."
 
 for /f "usebackq delims=" %%F in ("%PROJECT_DIR%skysa_assembled.txt") do (
     ca65 "%%F" -g -I"." -I"%PROJECT_DIR%include"
 )
 
 >> manifest_objs.txt echo("%PROJECT_DIR%src\main.o"
->> manifest_objs.txt echo("engine\common\startup_common.o"
+>> manifest_objs.txt echo("%~dp0..\engine\common\startup_common.o"
 
 
-for /f "usebackq delims=" %%F in ("%PROJECT_DIR%.srengine\manifest.txt") do (
+for /f "usebackq delims=" %%F in ("%PROJECT_DIR%.srengine\MANIFEST") do (
     set "EXT=%%~xF"
     set "REL=%%F"
 
@@ -103,7 +103,7 @@ for /f "usebackq delims=" %%O in ("%PROJECT_DIR%skysa_objlist.txt") do (
 
 mkdir "%PROJECT_DIR%build" 2>nul
 
-ld65 -C engine\cfg\%MAPPER%.cfg -o %out% ^
+ld65 -C "%~dp0..\engine\cfg\%MAPPER%.cfg" -o %out% ^
     !manifest_objs! ^
     !objlist! ^
     nes.lib -Ln "%PROJECT_DIR%build\%out%.lbl"
@@ -111,9 +111,9 @@ ld65 -C engine\cfg\%MAPPER%.cfg -o %out% ^
 echo Build complete. Output: "%PROJECT_DIR%build\%out%"
 
 del "%PROJECT_DIR%src\main.o" 2>nul
-del "engine\common\startup_common.o" 2>nul
+del "%~dp0..\engine\common\startup_common.o" 2>nul
 
-for /f "usebackq delims=" %%F in ("%PROJECT_DIR%.srengine\manifest.txt") do (
+for /f "usebackq delims=" %%F in ("%PROJECT_DIR%.srengine\MANIFEST") do (
     set "EXT=%%~xF"
     set "REL=%%F"
     if  /i "!EXT!"==".c" (

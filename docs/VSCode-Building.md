@@ -1,5 +1,5 @@
 # Building with VSCode
-The `build.bat` requires command line arguments to build the ROM. Like so:
+The `build.bat` inside the `scripts` folder requires command line arguments to build the ROM. Like so:
 ```
 build.bat <project_name> <mapper> <output_rom_name> [--verbose]
 ```
@@ -22,7 +22,7 @@ Great! So now if we want to build our project, our arguments would look like so:
 build.bat bitlanders mmc3 game.nes
 ```
 
-And this will work completely fine, but might get a little tedious if we need to manually type this in for each new build. Luckily, we can save ourselves the hassle and automate thw peocess with Visual Studio Code's build tasks. This will allow us to create a dropdown menu inside of the IDE to build the ROM with a mapper of our choosing.
+And this will work completely fine, but might get a little tedious if we need to manually type this in for each new build. Luckily, we can save ourselves the hassle and automate the process with Visual Studio Code's build tasks. This will allow us to create a dropdown menu inside of the IDE to build the ROM with a mapper of our choosing.
 
 ## Setup
 Firstly, a `.vscode` folder needs to be created in the project root. Afterwards, we need to create 2 new files inside this folder. Copy and paste the contents of these code blocks into 2 new respective files, one called `launch.json`, and the other, `tasks.json`.
@@ -55,7 +55,7 @@ At the moment, we'll just build "Bitlanders" by default. You could create a uniq
     {
       "label": "Compile",
       "type": "shell",
-      "command": "${workspaceFolder}/build.bat",
+      "command": "${workspaceFolder}/scripts/build.bat",
       "problemMatcher": [],
       "args": [
         "bitlanders",
