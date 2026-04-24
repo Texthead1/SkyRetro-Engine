@@ -37,33 +37,35 @@ if %VERBOSE%==1 (
 )
 del manifest_objs.txt 2>nul
 
-cc65 -Oirs "%PROJECT_DIR%src\main.c" -I"." -I"%PROJECT_DIR%include" --add-source
+cc65 %DEFINES% -Oirs "%PROJECT_DIR%src\main.c" -I"." -I"%PROJECT_DIR%include" --add-source
 
 if not exist "%PROJECT_DIR%src\main.s" pause
 
-ca65 "%PROJECT_DIR%src\main.s" -g
+ca65 %DEFINES% "%PROJECT_DIR%src\main.s" -g
 
 for /f "usebackq delims=" %%F in ("%PROJECT_DIR%.srengine\MANIFEST") do (
     set "FILE=%PROJECT_DIR%%%F"
     set "EXT=%%~xF"
 
     if /i "!EXT!"==".c" (
-        cc65 -Oirs "!FILE!" -I"." -I"%PROJECT_DIR%include" --add-source
+        cc65 %DEFINES% -Oirs "!FILE!" -I"." -I"%PROJECT_DIR%include" --add-source
 
         set "REL=%%F"
         set "SFILE=%PROJECT_DIR%!REL:.c=.s!"
-        ca65 "!SFILE!" -g -I"." -I"%PROJECT_DIR%include"
+        ca65 %DEFINES% "!SFILE!" -g -I"." -I"%PROJECT_DIR%include"
     )
 
     if /i "!EXT!"==".s" (
-        ca65 "!FILE!" -g -I"." -I"%PROJECT_DIR%include"
+        ca65 %DEFINES% "!FILE!" -g -I"." -I"%PROJECT_DIR%include"
     )
 )
 
 ca65 %DEFINES% "%~dp0..\engine\common\startup_common.s" -I"." -I"%PROJECT_DIR%."
 
+if not exist "%~dp0..\engine\common\startup_common.o" pause
+
 for /f "usebackq delims=" %%F in ("%PROJECT_DIR%skysa_assembled.txt") do (
-    ca65 "%%F" -g -I"." -I"%PROJECT_DIR%include"
+    ca65 %DEFINES% "%%F" -g -I"." -I"%PROJECT_DIR%include"
 )
 
 >> manifest_objs.txt echo("%PROJECT_DIR%src\main.o"

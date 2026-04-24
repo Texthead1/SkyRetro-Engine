@@ -30,7 +30,6 @@
 
 .import   NES_MAPPER, NES_PRG_BANKS, NES_CHR_BANKS, NES_MIRRORING, NES_PRG_RAM_BANKS
 
-
 OAM_BUF  = $0200
 VRAM_BUF = $0700
 
@@ -82,7 +81,18 @@ META_PTR:           .res 2
 DATA_PTR:           .res 2
 
 .include ".srengine/include.inc"
-.include "lib/libnes/neslib.s"
+
+.ifdef NROM
+    .include "lib/libnes/neslib.s"
+.endif
+
+.ifdef CNROM
+    .include "lib/libnes/neslib.s"
+.endif
+
+.ifdef MMC3
+    .include "lib/libnes/mmc3/neslib.s"
+.endif
 
 .segment "STARTUP"
 

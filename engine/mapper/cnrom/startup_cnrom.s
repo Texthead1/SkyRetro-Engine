@@ -1,4 +1,6 @@
-.include "../../../lib/famitone2/famitone2.inc"
+.include "lib/famitone2/famitone2.inc"
+
+.segment "STARTUP"
 
 _init_mapper_immediate:
     rts

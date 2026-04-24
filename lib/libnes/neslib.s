@@ -2,13 +2,13 @@
 ;with improvements by VEG
 ;Feel free to do anything you want with this code, consider it Public Domain
 
-;nesdoug version mmc3 Feb 2023
+;for nesdoug version 1.2, 1/1/2022
+;changed nmi to prevent possible incomplete sprite
+;added a little bit at the end of _flush_vram_update
+;changed the name of flush_vram_update_nmi to flush_vram_update2
+
 ;minor change %%, added ldx #0 to functions returning char
 ;removed sprid from c functions to speed them up
-;music and nmi changed for mmc3
-
-;SOUND_BANK is defined at the top of crt0.s
-;and needs to match the bank where the music is
 
 
 
@@ -40,29 +40,25 @@ nmi:
     pha
     tya
     pha
-    
-    lda #0
-    sta mmc3_index
-    sta irq_done
 
-    lda <PPU_MASK_VAR    ;if rendering is disabled, do not access the VRAM at all
+    lda <PPU_MASK_VAR   ;if rendering is disabled, do not access the VRAM at all
     and #%00011000
     bne @renderingOn
     jmp @skipAll
-
-@renderingOn:
+    
+@renderingOn:   
     lda <VRAM_UPDATE ;is the frame complete?
     bne @doUpdate
-    jmp @skipAll ;skipUpd ***
+    jmp @skipAll ;skipUpd
 
 @doUpdate:
     lda #0
     sta <VRAM_UPDATE
 
-    lda #>OAM_BUF        ;update OAM
+    lda #>OAM_BUF       ;update OAM
     sta PPU_OAM_DMA
 
-    lda <PAL_UPDATE        ;update palette if needed
+    lda <PAL_UPDATE     ;update palette if needed
     bne @updPal
     jmp @updVRAM
 
@@ -75,7 +71,7 @@ nmi:
     sta PPU_ADDR
     stx PPU_ADDR
 
-    ldy PAL_BUF                ;background color, remember it in X
+    ldy PAL_BUF             ;background color, remember it in X
     lda (PAL_BG_PTR),y
     sta PPU_DATA
     tax
@@ -86,7 +82,7 @@ nmi:
     sta PPU_DATA
     .endrepeat
 
-    .repeat 3,J        
+    .repeat 3,J     
     stx PPU_DATA            ;background color
     .repeat 3,I
     ldy PAL_BUF+5+(J*4)+I
@@ -95,7 +91,7 @@ nmi:
     .endrepeat
     .endrepeat
 
-    .repeat 4,J        
+    .repeat 4,J     
     stx PPU_DATA            ;background color
     .repeat 3,I
     ldy PAL_BUF+17+(J*4)+I
@@ -124,10 +120,6 @@ nmi:
 
     lda <PPU_CTRL_VAR
     sta PPU_CTRL
-        
-    ;jsr irq_parser ; needs to happen inside v-blank... 
-                   ; so goes before the music
-            ; but, if screen is off this should be skipped
 
 @skipAll:
 
@@ -144,36 +136,14 @@ nmi:
 
 @skipNtsc:
 
-;switch the music into the prg bank first
-    lda #(6 | A12_INVERT)
-    sta $8000
-    lda #SOUND_BANK
-    sta $8001 ;change bank at $8000-9fff
     jsr FamiToneUpdate
-;if famitone update went long, we could be interrupted
-;by an IRQ below here...
-    
-;push to stack 
-    lda mmc3_8000
-    pha
-;restore prg bank    
-    lda #(6 | A12_INVERT)
-    sta mmc3_8000 ; just in case IRQ interrupts this
-    sta $8000
-    lda BP_BANK_8000
-    sta $8001 
-;pull from stack  
-    pla
-    sta mmc3_8000 ;restore this mmc3 register
-    sta $8000 ;in case we interrupted the main code
-    
+
     pla
     tay
     pla
     tax
     pla
     rti
-
 
 
 ;void __fastcall__ pal_all(const char *data);
@@ -270,7 +240,7 @@ _pal_spr_bright:
     tax
     lda palBrightTableL,x
     sta <PAL_SPR_PTR
-    lda palBrightTableH,x    ;MSB is never zero
+    lda palBrightTableH,x   ;MSB is never zero
     sta <PAL_SPR_PTR+1
     sta <PAL_UPDATE
     rts
@@ -284,7 +254,7 @@ _pal_bg_bright:
     tax
     lda palBrightTableL,x
     sta <PAL_BG_PTR
-    lda palBrightTableH,x    ;MSB is never zero
+    lda palBrightTableH,x   ;MSB is never zero
     sta <PAL_BG_PTR+1
     sta <PAL_UPDATE
     rts
@@ -332,7 +302,7 @@ _ppu_on_bg:
 
     lda <PPU_MASK_VAR
     ora #%00001000
-    bne ppu_onoff    ;bra
+    bne ppu_onoff   ;bra
 
 
 
@@ -342,7 +312,7 @@ _ppu_on_spr:
 
     lda <PPU_MASK_VAR
     ora #%00010000
-    bne ppu_onoff    ;bra
+    bne ppu_onoff   ;bra
 
 
 
@@ -392,7 +362,7 @@ _oam_set:
     rts
     
     
-;unsigned char __fastcall__ oam_get(void);    
+;unsigned char __fastcall__ oam_get(void);  
 ;returns the sprid
 
 _oam_get:
@@ -432,7 +402,7 @@ _oam_spr:
     ;a = chrnum
     sta OAM_BUF+2,x
 
-    ldy #0        ;3 popa calls replacement
+    ldy #0      ;3 popa calls replacement
     lda (sp),y
     iny
     sta OAM_BUF+1,x
@@ -467,7 +437,7 @@ _oam_meta_spr:
     sta <PTR
     stx <PTR+1
 
-    ldy #1        ;2 popa calls replacement, performed in reversed order
+    ldy #1      ;2 popa calls replacement, performed in reversed order
     lda (sp),y
     dey
     sta <SCRX
@@ -478,22 +448,22 @@ _oam_meta_spr:
 
 @1:
 
-    lda (PTR),y        ;x offset
+    lda (PTR),y     ;x offset
     cmp #$80
     beq @2
     iny
     clc
     adc <SCRX
     sta OAM_BUF+3,x
-    lda (PTR),y        ;y offset
+    lda (PTR),y     ;y offset
     iny
     clc
     adc <SCRY
     sta OAM_BUF+0,x
-    lda (PTR),y        ;tile
+    lda (PTR),y     ;tile
     iny
     sta OAM_BUF+1,x
-    lda (PTR),y        ;attribute
+    lda (PTR),y     ;attribute
     iny
     sta OAM_BUF+2,x
     inx
@@ -505,7 +475,7 @@ _oam_meta_spr:
 @2:
 
     lda <sp
-    adc #1 ;2            ;carry is always set here, so it adds 3
+    adc #1 ;2           ;carry is always set here, so it adds 3
     sta <sp
     bcc @3
     inc <sp+1
@@ -651,7 +621,7 @@ _scroll:
     sta <SCROLL_Y
     lda #0
     sta <TEMP
-    beq @2    ;bra
+    beq @2  ;bra
 
 @1:
 
@@ -682,7 +652,7 @@ _scroll:
 ;minor changes %%
 _split:
 
-;    jsr popax
+;   jsr popax
     sta <SCROLL_X1
     txa
     and #$01
@@ -829,57 +799,20 @@ _vram_write:
 
 
 ;void __fastcall__ music_play(unsigned char song);
-;a = song #
 
-_music_play:
-    tax
-    lda BP_BANK_8000 ;save current prg bank
-    pha
-    lda #SOUND_BANK
-    jsr _set_prg_8000 ;only uses A register
-    txa ;song number
-    jsr FamiToneMusicPlay
-    
-    pla
-    sta BP_BANK_8000 ;restore prg bank
-    jmp _set_prg_8000
-    ;rts
+_music_play=FamiToneMusicPlay
+
 
 
 ;void __fastcall__ music_stop(void);
 
-_music_stop:
-    lda BP_BANK_8000 ;save current prg bank
-    pha
-    lda #SOUND_BANK
-    jsr _set_prg_8000 ;only uses A register
-    jsr FamiToneMusicStop
-    
-    pla
-    sta BP_BANK_8000 ;restore prg bank
-    jmp _set_prg_8000
-    ;rts
+_music_stop=FamiToneMusicStop
 
 
 
 ;void __fastcall__ music_pause(unsigned char pause);
-;a = pause or not
 
-_music_pause:
-    tax
-    lda BP_BANK_8000 ;save current prg bank
-    pha
-    lda #SOUND_BANK
-    jsr _set_prg_8000 ;only uses A register
-    txa ;song number
-    jsr FamiToneMusicPause
-    
-    pla
-    sta BP_BANK_8000 ;restore prg bank
-    jmp _set_prg_8000
-    ;rts
-
-    
+_music_pause=FamiToneMusicPause
 
 
 
@@ -888,25 +821,13 @@ _music_pause:
 _sfx_play:
 
 .if(FT_SFX_ENABLE)
-; a = channel
+
     and #$03
     tax
     lda @sfxPriority,x
     tax
-    
-    lda BP_BANK_8000 ;save current prg bank
-    pha
-    lda #SOUND_BANK
-    jsr _set_prg_8000 ;only uses A register
-    
-    jsr popa ;a = sound
-    ;x = channel offset
-    jsr FamiToneSfxPlay
-    
-    pla
-    sta BP_BANK_8000 ;restore prg bank
-    jmp _set_prg_8000
-    ;rts
+    jsr popa
+    jmp FamiToneSfxPlay
 
 @sfxPriority:
 
@@ -918,23 +839,9 @@ _sfx_play:
 
 
 ;void __fastcall__ sample_play(unsigned char sample);
-;a = sample #
 
 .if(FT_DPCM_ENABLE)
-_sample_play:
-    tax
-    lda BP_BANK_8000 ;save current prg bank
-    pha
-    lda #SOUND_BANK
-    jsr _set_prg_8000 ;only uses A register
-    txa ;sample number
-    jsr FamiToneSamplePlay
-    
-    pla
-    sta BP_BANK_8000 ;restore prg bank
-    jmp _set_prg_8000
-    ;rts
-
+_sample_play=FamiToneSamplePlay
 .else
 _sample_play:
     rts
@@ -1126,7 +1033,7 @@ _flush_vram_update2: ;minor changes %
 @updVertSeq:
 
     ora #$04
-    bne @updNameSeq            ;bra
+    bne @updNameSeq         ;bra
 
 @updHorzSeq:
 
@@ -1372,7 +1279,7 @@ palBrightTableH:
     .byte >palBrightTable6,>palBrightTable7,>palBrightTable8
 
 palBrightTable0:
-    .byte $0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f    ;black
+    .byte $0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f   ;black
 palBrightTable1:
     .byte $0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f
 palBrightTable2:
@@ -1380,18 +1287,18 @@ palBrightTable2:
 palBrightTable3:
     .byte $0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f,$0f
 palBrightTable4:
-    .byte $00,$01,$02,$03,$04,$05,$06,$07,$08,$09,$0a,$0b,$0c,$0f,$0f,$0f    ;normal colors
+    .byte $0c,$01,$02,$03,$04,$05,$06,$07,$08,$09,$0a,$0b,$0c,$0f,$0f,$0f   ;normal colors
 palBrightTable5:
-    .byte $10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$1a,$1b,$1c,$00,$00,$00
+    .byte $21,$11,$12,$13,$14,$15,$16,$17,$18,$19,$1a,$1b,$1c,$00,$00,$00
 palBrightTable6:
-    .byte $10,$21,$22,$23,$24,$25,$26,$27,$28,$29,$2a,$2b,$2c,$10,$10,$10    ;$10 because $20 is the same as $30
+    .byte $31,$21,$22,$23,$24,$25,$26,$27,$28,$29,$2a,$2b,$2c,$10,$10,$10   ;$10 because $20 is the same as $30
 palBrightTable7:
     .byte $30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$3a,$3b,$3c,$20,$20,$20
 palBrightTable8:
-    .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30    ;white
+    .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30   ;white
     .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30
     .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30
     .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30,$30
 
-;;    .include "famitone2.s"
+;;  .include "famitone2.s"
 ; included in crt0.s
