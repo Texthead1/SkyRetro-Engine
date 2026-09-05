@@ -19,7 +19,7 @@ There is an optional fourth option to enable verbose logging to the terminal, wh
 
 Great! So now if we want to build our project, our arguments would look like so:
 ```
-build.bat bitlanders mmc3 game.nes
+build.bat bitlanders MMC3 game.nes
 ```
 
 And this will work completely fine, but might get a little tedious if we need to manually type this in for each new build. Luckily, we can save ourselves the hassle and automate the process with Visual Studio Code's build tasks. This will allow us to create a dropdown menu inside of the IDE to build the ROM with a mapper of our choosing.

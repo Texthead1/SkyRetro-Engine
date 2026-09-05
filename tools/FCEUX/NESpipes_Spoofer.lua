@@ -1,6 +1,6 @@
-emu.print("Running SkyRetro spoofer")
+emu.print("Running NESpipes spoofer")
 
-local SKYRETRO_CMD_PORT = 0x4028
+local NESPIPES_CMD_PORT = 0x4028
 local MAX_OPERANDS = 3
 local operands = 0
 
@@ -89,7 +89,7 @@ function PrintCMDPORT(_, _, value)
         local op = OPCODES[op_buffer[0]] or "UNK"
 
         if operands == 0 then
-            emu.print(string.format("%04X\t%02X\t%02X\t%s\t%s", memory.getregister("pc"), SKYRETRO_CMD_PORT, op_buffer[0], ConcatOperands(op_buffer), op))
+            emu.print(string.format("%04X\t%02X\t%02X\t%s\t%s", memory.getregister("pc"), NESPIPES_CMD_PORT, op_buffer[0], ConcatOperands(op_buffer), op))
             for i = #op_buffer, 1, -1 do
                 op_buffer[i] = nil
             end
@@ -99,11 +99,11 @@ function PrintCMDPORT(_, _, value)
         operands = OPERAND_COUNTS[value] or 0
 
         if operands == 0 then
-            emu.print(string.format("%04X\t%02X\t%02X\t%s\t%s", memory.getregister("pc"), SKYRETRO_CMD_PORT, value, ConcatOperands(op_buffer), op))
+            emu.print(string.format("%04X\t%02X\t%02X\t%s\t%s", memory.getregister("pc"), NESPIPES_CMD_PORT, value, ConcatOperands(op_buffer), op))
         else
             op_buffer[0] = value
         end
     end
 end
 
-memory.registerwrite(SKYRETRO_CMD_PORT, 1, PrintCMDPORT)
+memory.registerwrite(NESPIPES_CMD_PORT, 1, PrintCMDPORT)

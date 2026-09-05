@@ -8,7 +8,7 @@ from func_parser             import count_nes_a_register_uses
 SKYASM_EXT  = ".ssa"
 CA65ASM_EXT = ".s"
 
-SKYRETRO_CMD_PORT = 0x4028
+NESPIPES_CMD_PORT = 0x4028
 
 # returns a string[] representing a 6502 asm function
 # which wraps the SkyASM instructions and streams them to the command port
@@ -41,7 +41,7 @@ def emit_proc(functions):
             if isinstance(instruction, skyasmInstruction):
                 opcode = MNEMONIC_TO_OPCODE[instruction.mnemonic]
                 out.append(f"\tlda #${opcode:02X}")
-                out.append(f"\tsta ${SKYRETRO_CMD_PORT:04X}")
+                out.append(f"\tsta ${NESPIPES_CMD_PORT:04X}")
 
                 for operand in instruction.operands:
                     if isinstance(operand, NESRegisterOperand):
@@ -52,13 +52,13 @@ def emit_proc(functions):
                                 nes_a_register_use_count -= 1
                                 a_value_preserved = False
 
-                            out.append(f"\tsta ${SKYRETRO_CMD_PORT:04X}")
+                            out.append(f"\tsta ${NESPIPES_CMD_PORT:04X}")
 
                             if nes_a_register_use_count > 0:
                                 out.append("\tpha")
                                 a_value_preserved = True
                         else:
-                            out.append(f"\t{NES_REGISTERS[operand.register]} ${SKYRETRO_CMD_PORT:04X}")
+                            out.append(f"\t{NES_REGISTERS[operand.register]} ${NESPIPES_CMD_PORT:04X}")
                     else:
                         if operand < 0:
                             operand += 256
@@ -66,7 +66,7 @@ def emit_proc(functions):
                             print(f"Error: invalid operand byte: {operand}")
                             sys.exit(1)
                         out.append(f"\tlda #${operand:02X}")
-                        out.append(f"\tsta ${SKYRETRO_CMD_PORT:04X}")
+                        out.append(f"\tsta ${NESPIPES_CMD_PORT:04X}")
 
         # SOMETHING IS WRONG, why is there a value left on the stack
         if a_value_preserved:
