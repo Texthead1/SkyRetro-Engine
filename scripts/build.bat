@@ -43,7 +43,7 @@ if not exist "%PROJECT_DIR%src\main.s" pause
 
 ca65 %DEFINES% "%PROJECT_DIR%src\main.s" -g
 
-for /f "usebackq delims=" %%F in ("%PROJECT_DIR%.srengine\MANIFEST") do (
+for /f "usebackq delims=" %%F in ("%PROJECT_DIR%.engine\MANIFEST") do (
     set "FILE=%PROJECT_DIR%%%F"
     set "EXT=%%~xF"
 
@@ -72,7 +72,7 @@ for /f "usebackq delims=" %%F in ("%PROJECT_DIR%skysa_assembled.txt") do (
 >> manifest_objs.txt echo("%~dp0..\engine\common\startup_common.o"
 
 
-for /f "usebackq delims=" %%F in ("%PROJECT_DIR%.srengine\MANIFEST") do (
+for /f "usebackq delims=" %%F in ("%PROJECT_DIR%.engine\MANIFEST") do (
     set "EXT=%%~xF"
     set "REL=%%F"
 
@@ -115,7 +115,7 @@ echo Build complete. Output: "%PROJECT_DIR%build\%out%"
 del "%PROJECT_DIR%src\main.o" 2>nul
 del "%~dp0..\engine\common\startup_common.o" 2>nul
 
-for /f "usebackq delims=" %%F in ("%PROJECT_DIR%.srengine\MANIFEST") do (
+for /f "usebackq delims=" %%F in ("%PROJECT_DIR%.engine\MANIFEST") do (
     set "EXT=%%~xF"
     set "REL=%%F"
     if  /i "!EXT!"==".c" (

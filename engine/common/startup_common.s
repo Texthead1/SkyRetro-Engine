@@ -80,7 +80,7 @@ VRAM_INDEX:         .res 1
 META_PTR:           .res 2
 DATA_PTR:           .res 2
 
-.include ".srengine/include.inc"
+.include ".engine/include.inc"
 
 .ifdef NROM
     .include "lib/libnes/neslib.s"
